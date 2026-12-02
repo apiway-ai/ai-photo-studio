@@ -1,0 +1,775 @@
+/*
+ * The website's base look. Every value comes from the style passport through the variables that
+ * lib/site-core/theme.ts writes on `.site` — never a colour or a size of its own here.
+ * Logical properties only (inline / block, start / end) so a right-to-left language just works.
+ */
+/* In the components layer, so Tailwind utilities on the same element (min-h-…, px-…) win. */
+body:has(.site) {
+  background: var(--s-bg, #fff);
+}
+@layer components {
+.site {
+  background: var(--s-bg);
+  color: var(--s-text);
+  font-family: var(--s-font-body);
+  font-weight: var(--s-weight-body);
+  font-size: 16px;
+  line-height: 1.55;
+  min-block-size: 100vh;
+  -webkit-font-smoothing: antialiased;
+}
+.site :where(h1, h2, h3) {
+  font-family: var(--s-font-heading);
+  font-weight: var(--s-weight-heading);
+  text-wrap: balance;
+  letter-spacing: var(--s-tracking-heading, -0.015em);
+  text-transform: var(--s-case-heading, none);
+}
+/* A level set in a family of its own (the style panel's H1 / H2 / H3); without one — the headings' family. */
+.site :where(h1) {
+  font-family: var(--s-font-h1, var(--s-font-heading));
+}
+.site :where(h2) {
+  font-family: var(--s-font-h2, var(--s-font-heading));
+}
+.site :where(h3) {
+  font-family: var(--s-font-h3, var(--s-font-heading));
+}
+.s-wrap {
+  max-inline-size: var(--s-width);
+  margin-inline: auto;
+  padding-inline: 16px;
+}
+.s-section {
+  padding-block: var(--s-space);
+}
+.s-h1 {
+  /* 30px floor: a long word ("архітектурного", "Innenarchitektur") must fit a 375px phone; no auto-hyphens —
+     a heading cut "інте-р'єру" reads worse than one word moved to the next line. */
+  font-size: clamp(30px, 7vw, 68px);
+  line-height: 1.04;
+}
+/* In the hero the h1 also fits its column: the longest word (--s-h1-longest letters, --s-h1-letter em each —
+   ~0.64 in lower case, wider in capitals, theme.ts) whole. */
+.s-fit {
+  container-type: inline-size;
+}
+.s-fit > .s-h1 {
+  font-size: clamp(24px, calc(100cqi / (var(--s-h1-longest, 10) * var(--s-h1-letter, 0.64))), min(7vw, 68px));
+  /* The phone's last resort only (the screen cannot grow): the fit above is an estimate of the letters' width. */
+  overflow-wrap: break-word;
+  hyphens: manual;
+}
+.s-h2 {
+  hyphens: manual;
+  font-size: clamp(26px, 4.2vw, 46px);
+  line-height: 1.1;
+  margin-block-end: 28px;
+}
+.s-h3 {
+  font-size: clamp(19px, 2vw, 22px);
+  line-height: 1.25;
+}
+/*
+ * A heading wraps BY WORDS, never inside one (owner, 2026-10-05: «Позбудьте/сь», «традиційн/а»). On a wide screen the
+ * hero's heading keeps the template's own size — the column takes the longest word (`.s-hero-cols`), the font is not
+ * shrunk to fit and a word is not cut.
+ */
+.site :where(h1, h2, h3) {
+  overflow-wrap: normal;
+  word-break: normal;
+}
+@media (min-width: 1024px) {
+  .s-fit {
+    container-type: normal;
+  }
+  .s-fit > .s-h1 {
+    font-size: clamp(30px, 7vw, 68px);
+    overflow-wrap: normal;
+  }
+  .s-hero-cols {
+    grid-template-columns: minmax(min-content, 1fr) minmax(0, 1fr);
+  }
+}
+/*
+ * Two columns that are ONE when a side is missing (a section whose picture was not given): never an empty picture
+ * column, never a line or dots drawn in its place.
+ */
+.s-split {
+  display: grid;
+  gap: 32px;
+  align-items: center;
+}
+@media (min-width: 768px) {
+  .s-split {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 48px;
+  }
+  .s-split:has(> :only-child) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+/* A row of cards that always fits its column: as many as have room, the rest wrap — never cut by the right edge. */
+.s-cards {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+}
+.s-cards > * {
+  min-inline-size: 0;
+}
+.s-lead {
+  font-size: clamp(17px, 2vw, 20px);
+  color: var(--s-muted);
+  text-wrap: pretty;
+}
+.s-muted {
+  color: var(--s-muted);
+}
+.s-surface {
+  background: var(--s-surface);
+}
+.s-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 50px;
+  padding-inline: 26px;
+  border-radius: var(--s-btn-radius);
+  background: var(--s-primary);
+  color: var(--s-primary-text);
+  border: max(var(--s-line), 1px) solid var(--s-primary);
+  font-weight: 600;
+  font-size: 16px;
+  text-transform: var(--s-case-btn, none);
+  letter-spacing: var(--s-tracking-btn, normal);
+  text-decoration: none;
+  cursor: pointer;
+  transition: opacity var(--s-dur, 150ms) var(--s-ease, ease-out), transform var(--s-dur, 150ms) var(--s-ease, ease-out);
+}
+.s-btn:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+.s-btn:active {
+  transform: translateY(1px);
+}
+.site[data-btn="outline"] .s-btn,
+.s-btn-ghost {
+  background: transparent;
+  color: var(--s-text);
+  border-color: var(--s-text);
+}
+.s-card {
+  background: var(--s-surface);
+  border-radius: var(--s-radius);
+  box-shadow: var(--s-shadow);
+  border: var(--s-line) solid var(--s-border);
+}
+.s-line {
+  border-block-start: var(--s-line) solid var(--s-border);
+}
+.s-img {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: var(--s-img-ratio);
+  object-fit: cover;
+  border-radius: var(--s-img-radius);
+  filter: var(--s-img-filter);
+  background: var(--s-surface);
+}
+.s-media {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--s-img-radius);
+}
+.s-card > .s-media {
+  border-radius: 0;
+}
+/* A picture's place with no picture yet (slots.tsx `SlotImage placeholder`, the preview only): the words are the frame's. */
+.s-media[data-slot-empty] {
+  background: var(--s-surface);
+  outline: 1px dashed var(--s-muted);
+  outline-offset: -1px;
+}
+.s-media[data-slot-empty] > .s-img {
+  min-block-size: 160px;
+  background: transparent;
+  filter: none;
+}
+.s-media[data-slot-empty]::after {
+  content: attr(data-slot-ph);
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  text-align: center;
+  text-wrap: balance;
+  font-size: 14px;
+  line-height: 1.35;
+  color: var(--s-muted);
+  pointer-events: none;
+}
+/* Hover preset: the picture of a linked card zooms a little (passport motion.hoverZoom). */
+.s-img {
+  transition: transform var(--s-dur, 400ms) var(--s-ease, ease);
+}
+.site a:hover .s-img {
+  transform: scale(var(--s-zoom, 1));
+}
+/*
+ * Reveal preset (Motion.tsx marks sections below the first screen .s-reveal, and .s-in once they scroll in).
+ * Nothing is EVER hidden at rest: .s-in plays a rise from transparent that always ends visible. A hidden
+ * resting state (opacity 0 until an observer fired) left service cards and portfolio pictures invisible in
+ * screenshots, in a tab the observer never woke, and whenever the script failed.
+ */
+@keyframes s-rise {
+  from {
+    opacity: 0;
+    transform: var(--s-shift, none);
+  }
+}
+.s-reveal.s-in,
+.s-reveal.s-in .grid > * {
+  animation: s-rise var(--s-dur, 400ms) var(--s-ease, ease) both;
+}
+.s-reveal.s-in .grid > * {
+  animation-delay: calc(var(--s-i, 0) * 70ms);
+}
+/* Hero (rule 11): the whole first screen visible — the visual is capped by the screen, not the column. */
+.s-hero-full {
+  min-block-size: calc(100svh - 64px);
+}
+.s-hero-img {
+  max-block-size: 55svh;
+}
+/* Network and messenger icons (rule 1): the site's colours, one size, a quiet hover. */
+.s-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 40px;
+  block-size: 40px;
+  border-radius: var(--s-btn-radius);
+  border: 1px solid var(--s-border);
+  color: var(--s-text);
+  transition: border-color var(--s-dur, 150ms) var(--s-ease, ease), background var(--s-dur, 150ms) var(--s-ease, ease);
+}
+.s-icon:hover {
+  border-color: var(--s-text);
+  background: var(--s-surface);
+}
+.s-icon-round {
+  border-radius: 999px;
+}
+/* The header's list under a menu item (a product's features): the passport's surface, radius and border. */
+.s-drop > summary {
+  white-space: nowrap;
+}
+.s-drop-chevron {
+  transition: transform var(--s-dur, 150ms) var(--s-ease, ease);
+}
+.s-menu[open] > summary .s-drop-chevron {
+  transform: rotate(180deg);
+}
+.s-drop-panel {
+  position: absolute;
+  z-index: 50;
+  inset-inline-start: -20px;
+  inset-block-start: calc(100% + 6px);
+  inline-size: max-content;
+  max-inline-size: min(92vw, 720px);
+  padding: 8px;
+  background: var(--s-bg);
+  color: var(--s-text);
+  border: max(1px, var(--s-line, 1px)) solid var(--s-border);
+  border-radius: min(var(--s-radius), 18px);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.14);
+}
+.s-drop-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  inline-size: 320px;
+  max-inline-size: 100%;
+  padding: 10px 12px;
+  border-radius: calc(min(var(--s-radius), 18px) / 1.6);
+  font-size: 15px;
+}
+.s-drop-item:hover {
+  background: var(--s-surface);
+}
+.s-drop-icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 36px;
+  block-size: 36px;
+  border-radius: min(var(--s-radius), 10px);
+  background: var(--s-surface);
+  border: 1px solid var(--s-border);
+}
+.s-drop-item:hover .s-drop-icon {
+  background: var(--s-bg);
+}
+/* The footer: the brand block and the link columns; on a phone the columns stack, on a tablet they go in pairs. */
+.s-footer-grid {
+  display: grid;
+  gap: 36px 32px;
+}
+.s-footer-title {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--s-text);
+}
+/* A footer link is a finger tall (32 px) whatever its text size — the lists around it carry no gap of their own. */
+.s-footer-link {
+  display: inline-flex;
+  align-items: center;
+  min-width: 32px;
+  min-height: 32px;
+  color: var(--s-muted);
+  transition: color var(--s-dur, 150ms) var(--s-ease, ease);
+}
+.s-footer-link:hover {
+  color: var(--s-text);
+}
+/* A screenshot in a browser window (a product's site): the bar with three dots, the picture under it, 16:10. */
+.s-window {
+  overflow: hidden;
+  border-radius: min(var(--s-radius), 16px);
+  border: 1px solid var(--s-border);
+  background: var(--s-bg);
+  box-shadow: 0 30px 70px -30px rgba(0, 0, 0, 0.28), 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+.s-window-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 14px;
+  background: var(--s-surface);
+  border-block-end: 1px solid var(--s-border);
+}
+.s-window-bar > i {
+  inline-size: 9px;
+  block-size: 9px;
+  border-radius: 999px;
+  background: var(--s-border);
+  filter: brightness(0.9);
+}
+.s-window-url {
+  margin-inline: auto;
+  min-inline-size: 30%;
+  max-inline-size: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 3px 14px;
+  border-radius: 999px;
+  background: var(--s-bg);
+  border: 1px solid var(--s-border);
+  color: var(--s-muted);
+  font-size: 11px;
+  line-height: 1.4;
+  text-align: center;
+  /* Balances the three dots, so the address sits in the middle of the bar. */
+  transform: translateX(-21px);
+}
+.s-window-body {
+  display: block;
+  inline-size: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  object-position: top left;
+  background: var(--s-bg);
+}
+/*
+ * A product's site (the Web App kit): sections follow one another without a doubled gap — a plain section after
+ * another one keeps only its lower padding, so no empty stretch stands between two blocks. Bands with their own
+ * background keep both.
+ */
+.site[data-kind="product"] main > [data-slot-kind="section"] + [data-slot-kind="section"] > .s-section:not(.s-surface):not(.s-band) {
+  padding-block-start: 0;
+}
+.s-gen {
+  position: absolute;
+  inset-inline-start: 10px;
+  inset-block-end: 10px;
+  font-size: 11px;
+  line-height: 1;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.55);
+  color: #fff;
+}
+.s-input {
+  display: block;
+  inline-size: 100%;
+  min-block-size: 50px;
+  padding-inline: 16px;
+  border-radius: min(var(--s-radius), 14px);
+  border: 1px solid var(--s-border);
+  background: var(--s-bg);
+  color: var(--s-text);
+  font: inherit;
+}
+/* A field turns red once the visitor has left it wrong (:user-invalid — never before they typed), or when the
+   server sent the form back with this field marked. */
+.s-input:user-invalid,
+.s-input[aria-invalid="true"] {
+  border-color: var(--s-accent);
+}
+textarea.s-input {
+  padding-block: 12px;
+  min-block-size: 96px;
+  resize: vertical;
+}
+.s-input:focus-visible,
+.s-btn:focus-visible,
+.site a:focus-visible,
+.site summary:focus-visible {
+  outline: 2px solid var(--s-accent);
+  outline-offset: 2px;
+}
+.s-link {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+}
+.s-link:hover {
+  text-decoration-thickness: 2px;
+}
+.s-faq summary {
+  list-style: none;
+  cursor: pointer;
+}
+.s-faq summary::-webkit-details-marker {
+  display: none;
+}
+.s-faq details[open] .s-faq-plus {
+  transform: rotate(45deg);
+}
+.s-faq-plus {
+  transition: transform 150ms ease-out;
+}
+.s-menu[open] > summary .s-menu-open {
+  display: none;
+}
+.s-menu:not([open]) > summary .s-menu-close {
+  display: none;
+}
+.s-menu > summary {
+  list-style: none;
+  cursor: pointer;
+}
+.s-menu > summary::-webkit-details-marker {
+  display: none;
+}
+/* Pop-ups in the site's design (Popups.tsx, rule №46): the passport's colours, radius, border and shadow. */
+.s-pop-root {
+  position: relative;
+}
+.s-select {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: start;
+  cursor: pointer;
+}
+.s-pop-chevron {
+  flex: none;
+  transition: transform var(--s-dur, 150ms) var(--s-ease, ease);
+}
+[aria-expanded="true"] > .s-pop-chevron {
+  transform: rotate(180deg);
+}
+.s-pop-value {
+  position: absolute;
+  inset-inline-start: 16px;
+  inset-block-end: 0;
+  inline-size: 1px;
+  block-size: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.s-menu-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-block-size: 44px;
+  font: inherit;
+  color: inherit;
+}
+.s-pop {
+  position: absolute;
+  z-index: 60;
+  inset-inline: 0;
+  inset-block-start: calc(100% + 6px);
+  min-inline-size: 200px;
+  max-block-size: 320px;
+  overflow: auto;
+  padding: 6px;
+  margin: 0;
+  list-style: none;
+  background: var(--s-bg);
+  color: var(--s-text);
+  border: max(1px, var(--s-line, 1px)) solid var(--s-border);
+  border-radius: min(var(--s-radius), 14px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+  outline: none;
+}
+.s-pop-item {
+  display: flex;
+  inline-size: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-block-size: 44px;
+  padding-inline: 12px;
+  border-radius: calc(min(var(--s-radius), 14px) / 1.6);
+  font: inherit;
+  text-align: start;
+  color: inherit;
+  cursor: pointer;
+}
+.s-pop-item[data-active],
+.s-pop-item:hover,
+.s-pop-item:focus-visible {
+  background: var(--s-surface);
+  outline: none;
+}
+.s-pop-item[aria-selected="true"] {
+  font-weight: 600;
+}
+.s-pop-backdrop {
+  display: none;
+}
+.s-modal {
+  border: max(1px, var(--s-line, 1px)) solid var(--s-border);
+  border-radius: var(--s-radius);
+  background: var(--s-bg);
+  color: var(--s-text);
+  font-family: var(--s-font-body);
+  padding: 0;
+  inline-size: min(92vw, 520px);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.2);
+}
+.s-modal::backdrop {
+  background: rgba(0, 0, 0, 0.45);
+}
+.s-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+}
+.s-modal-body {
+  display: grid;
+  gap: 16px;
+  padding: 24px;
+}
+.s-tip {
+  position: relative;
+  display: inline-flex;
+}
+.s-tip > [role="tooltip"] {
+  position: absolute;
+  z-index: 60;
+  inset-block-end: calc(100% + 8px);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  inline-size: max-content;
+  max-inline-size: 260px;
+  padding: 6px 10px;
+  border-radius: min(var(--s-radius), 10px);
+  background: var(--s-text);
+  color: var(--s-bg);
+  font-size: 13px;
+  line-height: 1.35;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--s-dur, 150ms) var(--s-ease, ease);
+}
+.s-tip:hover > [role="tooltip"],
+.s-tip:focus-within > [role="tooltip"] {
+  opacity: 1;
+}
+/* The picture viewer (Lightbox.tsx, rule №45): full screen, dark like a photo viewer, the site's font and button shape. */
+.s-lightbox {
+  position: fixed;
+  inset: 0;
+  inline-size: 100vw;
+  block-size: 100dvh;
+  max-inline-size: none;
+  max-block-size: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: rgba(8, 8, 8, 0.94);
+  color: #fff;
+  font-family: var(--s-font-body, inherit);
+}
+.s-lightbox[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+.s-lightbox::backdrop {
+  background: rgba(8, 8, 8, 0.94);
+}
+.s-lightbox-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+.s-lightbox-stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-block-size: 0;
+  padding-inline: 8px;
+  touch-action: pan-y;
+}
+.s-lightbox-stage > img {
+  max-inline-size: 100%;
+  max-block-size: 100%;
+  object-fit: contain;
+  user-select: none;
+}
+.s-lightbox-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  inline-size: 44px;
+  block-size: 44px;
+  border-radius: var(--s-btn-radius, 999px);
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  transition: background var(--s-dur, 150ms) var(--s-ease, ease);
+}
+.s-lightbox-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.24);
+}
+.s-lightbox-btn:disabled {
+  opacity: 0.3;
+}
+.s-lightbox-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+.s-lightbox-prev,
+.s-lightbox-next {
+  position: absolute;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+}
+.s-lightbox-prev {
+  inset-inline-start: 12px;
+}
+.s-lightbox-next {
+  inset-inline-end: 12px;
+}
+.s-lightbox-caption {
+  margin: 0 auto;
+  max-inline-size: 72ch;
+  padding: 12px 16px 20px;
+  text-align: center;
+  font-size: 15px;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.86);
+}
+[dir="rtl"] .s-lightbox-btn svg {
+  transform: scaleX(-1);
+}
+/* Phones: a list opens as a bottom sheet; the viewer's arrows step aside for the swipe. */
+@media (max-width: 639px) {
+  .s-pop {
+    position: fixed;
+    inset-inline: 0;
+    inset-block: auto 0;
+    max-block-size: 60dvh;
+    padding: 8px 8px max(12px, env(safe-area-inset-bottom));
+    border-radius: var(--s-radius) var(--s-radius) 0 0;
+    border-block-end: 0;
+  }
+  .s-pop-item {
+    min-block-size: 52px;
+    font-size: 17px;
+  }
+  .s-pop-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    background: rgba(0, 0, 0, 0.4);
+  }
+  .s-modal {
+    inline-size: 100vw;
+    max-inline-size: none;
+    margin: auto 0 0;
+    border-radius: var(--s-radius) var(--s-radius) 0 0;
+    border-block-end: 0;
+  }
+  .s-lightbox-prev,
+  .s-lightbox-next {
+    inset-block-start: auto;
+    inset-block-end: 8px;
+    translate: none;
+  }
+}
+@media (min-width: 640px) {
+  .s-footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .s-footer-brand {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 768px) {
+  .s-wrap {
+    padding-inline: 32px;
+  }
+  .s-hero-full {
+    min-block-size: calc(100svh - 72px);
+  }
+  .s-hero-img {
+    max-block-size: max(320px, calc(100svh - 72px - 2 * var(--s-space)));
+  }
+}
+@media (min-width: 1024px) {
+  .s-section {
+    padding-block: var(--s-space-lg);
+  }
+  .s-footer-grid {
+    grid-template-columns: minmax(0, 1.5fr) repeat(var(--s-foot-cols, 3), minmax(0, 1fr));
+    gap: 40px 48px;
+  }
+  .s-footer-brand {
+    grid-column: auto;
+  }
+  .s-hero-img {
+    max-block-size: max(320px, calc(100svh - 72px - 2 * var(--s-space-lg)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site * {
+    transition: none !important;
+  }
+  .s-reveal,
+  .s-reveal .grid > *,
+  .site a:hover .s-img {
+    animation: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+}
